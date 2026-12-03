@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Docker — Complete Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Fraunces:ital,wght@0,300;0,600;0,700;0,900;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --ink:       #0E0F14;
+  --paper:     #F5F2EB;
+  --paper2:    #EDE9DF;
+  --paper3:    #E4DFD3;
+  --rule:      #D4CEBC;
+  --accent:    #C84B1F;
+  --accent2:   #1A6B4A;
+  --accent3:   #1B4587;
+  --gold:      #B8860B;
+  --muted:     #6B6455;
+  --code-bg:   #1A1C24;
+  --code-text: #E2DCCC;
+  --flag-c:    #5BA4CF;
+  --val-c:     #F4A261;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* ── Layout ── */
+.layout { display: flex; min-height: 100vh; }
+
+/* ── Sidebar ── */
+nav {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--ink);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 32px 0 40px;
+}
+.nav-brand {
+  padding: 0 24px 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  margin-bottom: 20px;
+}
+.nav-brand .logo {
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.2;
+}
+.nav-brand .logo span { color: var(--accent); }
+.nav-brand .sub {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: rgba(255,255,255,0.35);
+  margin-top: 4px;
+  letter-spacing: 0.06em;
+}
+nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 24px;
+  color: rgba(255,255,255,0.5);
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 400;
+  transition: all 0.2s;
+  border-left: 2px solid transparent;
+}
+nav a:hover { color: #fff; background: rgba(255,255,255,0.04); }
+nav a.active { color: #fff; border-left-color: var(--accent); background: rgba(200,75,31,0.08); }
+.nav-group-label {
+  padding: 16px 24px 6px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  color: rgba(255,255,255,0.25);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.nav-num {
+  width: 18px; height: 18px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px; color: rgba(255,255,255,0.4);
+  flex-shrink: 0;
+}
+nav a:hover .nav-num, nav a.active .nav-num {
+  background: var(--accent); color: #fff;
+}
+
+/* ── Main ── */
+main {
+  flex: 1;
+  max-width: calc(99% - 260px);
+  padding: 56px 56px 80px;
+}
+
+/* ── Hero ── */
+.hero {
+  margin-bottom: 64px;
+  padding-bottom: 40px;
+  border-bottom: 2px solid var(--rule);
+}
+.hero-eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.hero h1 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(36px, 5vw, 58px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+.hero h1 em { font-style: italic; color: var(--accent); }
+.hero-desc { font-size: 16px; color: var(--muted); max-width: 560px; line-height: 1.65; }
+.hero-meta { display: flex; gap: 24px; margin-top: 24px; flex-wrap: wrap; }
+.hero-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--rule);
+  color: var(--muted);
+}
+
+/* ── Section ── */
+.section { margin-bottom: 72px; animation: fadeUp 0.4s ease both; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.section-header {
+  display: flex; align-items: flex-start; gap: 16px;
+  margin-bottom: 28px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--rule);
+}
+.section-num-big {
+  font-family: 'Fraunces', serif;
+  font-size: 48px; font-weight: 900;
+  color: var(--rule); line-height: 1;
+  flex-shrink: 0; margin-top: -4px; user-select: none;
+}
+.section-title-block { flex: 1; }
+.section-title { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 700; line-height: 1.2; color: var(--ink); }
+.section-subtitle { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+/* ── Concept box ── */
+.concept {
+  background: var(--paper2);
+  border-left: 3px solid var(--accent3);
+  border-radius: 0 8px 8px 0;
+  padding: 18px 20px; margin-bottom: 24px;
+}
+.concept-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px; color: var(--accent3);
+  letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 6px;
+}
+.concept p { font-size: 14px; color: var(--ink); line-height: 1.65; }
+.concept strong { color: var(--ink); font-weight: 600; }
+
+/* ── Note ── */
+.note {
+  background: #FEF9EC; border: 1px solid #EDD97A;
+  border-radius: 8px; padding: 14px 18px; margin: 16px 0;
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.note-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.note p { font-size: 13px; color: #5C4A00; line-height: 1.6; }
+.note strong { color: #3D3000; }
+
+/* ── Warning ── */
+.warn {
+  background: #FEF2F2; border: 1px solid #FCA5A5;
+  border-radius: 8px; padding: 14px 18px; margin: 16px 0;
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.warn p { font-size: 13px; color: #7F1D1D; line-height: 1.6; }
+.warn strong { color: #7F1D1D; font-weight: 700; }
+
+/* ── Code block ── */
+.code-wrap {
+  background: var(--code-bg); border-radius: 10px;
+  overflow: hidden; margin: 16px 0;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.code-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 16px;
+  background: rgba(255,255,255,0.04);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.code-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; color: rgba(255,255,255,0.3);
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.copy-btn {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; color: rgba(255,255,255,0.3);
+  background: none; border: none; cursor: pointer;
+  padding: 2px 8px; border-radius: 3px; transition: all 0.2s;
+}
+.copy-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+pre {
+  padding: 20px; overflow-x: auto;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px; line-height: 1.7; color: var(--code-text);
+}
+.c-cmd   { color: #87CEEB; font-weight: 600; }
+.c-flag  { color: #5BA4CF; }
+.c-val   { color: #F4A261; }
+.c-str   { color: #98C379; }
+.c-comment { color: rgba(255,255,255,0.28); font-style: italic; }
+.c-key   { color: #C678DD; }
+.c-pipe  { color: #E5C07B; }
+
+/* ── Flag table ── */
+.flag-table { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 13px; }
+.flag-table th {
+  text-align: left; padding: 8px 12px;
+  background: var(--paper3);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); border-bottom: 1px solid var(--rule);
+}
+.flag-table td { padding: 10px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.flag-table tr:last-child td { border-bottom: none; }
+.flag-table tr:hover td { background: var(--paper2); }
+.f-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--flag-c); font-weight: 600; white-space: nowrap; }
+.f-val  { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--val-c); }
+.f-desc { color: var(--ink); font-size: 13px; line-height: 1.5; }
+.f-why  { color: var(--muted); font-size: 12px; line-height: 1.5; }
+
+/* ── Compare table ── */
+.compare { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13.5px; }
+.compare th {
+  padding: 10px 16px; text-align: left;
+  background: var(--ink); color: #fff;
+  font-weight: 600; font-size: 13px;
+}
+.compare th:first-child { border-radius: 8px 0 0 0; }
+.compare th:last-child  { border-radius: 0 8px 0 0; }
+.compare td { padding: 11px 16px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.compare tr:last-child td { border-bottom: none; }
+.compare tr:hover td { background: var(--paper2); }
+.compare .row-label { font-weight: 600; color: var(--ink); font-size: 13px; }
+.compare .col-a { color: var(--muted); }
+.compare .col-b { color: var(--accent2); font-weight: 500; }
+
+/* ── Flow ── */
+.flow { display: flex; flex-direction: column; margin: 20px 0; }
+.flow-step { display: flex; align-items: flex-start; gap: 14px; }
+.flow-line { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+.flow-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-top: 5px; }
+.flow-connector { width: 2px; flex: 1; min-height: 20px; background: var(--rule); }
+.flow-content { padding-bottom: 18px; flex: 1; }
+.flow-title { font-weight: 600; font-size: 14px; color: var(--ink); }
+.flow-detail { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+/* ── Scale diagram ── */
+.scale-diagram {
+  background: var(--paper2); border: 1px solid var(--rule);
+  border-radius: 10px; padding: 20px; margin: 16px 0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px; color: var(--muted); line-height: 2;
+}
+.scale-diagram .hi    { color: var(--ink); font-weight: 600; }
+.scale-diagram .red   { color: var(--accent); }
+.scale-diagram .green { color: var(--accent2); }
+
+/* ── Step label ── */
+.step-label {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--accent); color: #fff;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px; font-weight: 600;
+  padding: 3px 10px; border-radius: 4px;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.step-label.green { background: var(--accent2); }
+.step-label.blue  { background: var(--accent3); }
+.step-label.gold  { background: var(--gold); }
+
+/* ── Typography ── */
+h3 { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 600; color: var(--ink); margin: 28px 0 12px; }
+h4 { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin: 20px 0 8px; }
+p  { margin-bottom: 12px; font-size: 14.5px; color: #2A2720; line-height: 1.7; }
+code {
+  font-family: 'IBM Plex Mono', monospace; font-size: 12px;
+  background: var(--paper3); border: 1px solid var(--rule);
+  color: var(--accent); padding: 1px 6px; border-radius: 4px;
+}
+
+hr.divider { border: none; border-top: 1px solid var(--rule); margin: 40px 0; }
+
+/* ── Arch diagram ── */
+.arch {
+  background: var(--paper2); border: 1px solid var(--rule);
+  border-radius: 12px; padding: 28px; margin: 20px 0;
+  display: flex; flex-direction: column; align-items: center; gap: 0;
+}
+.arch-row {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; justify-content: center;
+}
+.arch-box {
+  background: var(--paper); border: 1.5px solid var(--rule);
+  border-radius: 8px; padding: 10px 20px;
+  text-align: center; min-width: 140px;
+}
+.arch-box.accent  { border-color: var(--accent);  background: rgba(200,75,31,0.06); }
+.arch-box.blue    { border-color: var(--accent3); background: rgba(27,69,135,0.06); }
+.arch-box.green   { border-color: var(--accent2); background: rgba(26,107,74,0.06); }
+.arch-box.gold    { border-color: var(--gold);    background: rgba(184,134,11,0.06); }
+.arch-title { font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; color: var(--ink); }
+.arch-sub   { font-size: 10px; color: var(--muted); margin-top: 2px; font-family: 'IBM Plex Mono', monospace; }
+.arch-arrow { color: var(--muted); font-size: 18px; line-height: 1; }
+.arch-arrow.down { transform: rotate(90deg); display: block; margin: 6px auto; }
+
+/* ── Label pill ── */
+.pill {
+  display: inline-block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px; font-weight: 600;
+  padding: 2px 8px; border-radius: 3px;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  margin-bottom: 5px;
+}
+.pill-red   { background: rgba(200,75,31,0.1);  color: var(--accent);  border: 1px solid rgba(200,75,31,0.2);  }
+.pill-blue  { background: rgba(27,69,135,0.1);  color: var(--accent3); border: 1px solid rgba(27,69,135,0.2);  }
+.pill-green { background: rgba(26,107,74,0.1);  color: var(--accent2); border: 1px solid rgba(26,107,74,0.2);  }
+.pill-gold  { background: rgba(184,134,11,0.1); color: var(--gold);    border: 1px solid rgba(184,134,11,0.2); }
+
+/* ── Footer ── */
+footer {
+  margin-top: 80px; padding-top: 24px;
+  border-top: 2px solid var(--rule);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px;
+}
+footer span { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); }
+
+@media (max-width: 768px) {
+  nav { display: none; }
+  main { padding: 32px 24px 60px; }
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav>
+  <div class="nav-brand">
+    <div class="logo">Docker<span>.</span>Notes</div>
+    <div class="sub">Complete Notes</div>
+  </div>
+
+  <div class="nav-group-label">Overview</div>
+  <a href="#what-is-docker"><span class="nav-num">0</span> What is Docker</a>
+  <div class="nav-group-label">Core Concepts</div>
+  <a href="#images-containers"><span class="nav-num">1</span> Images &amp; Containers</a>
+  <a href="#commands"><span class="nav-num">2</span> Simple Commands</a>
+  <a href="#how-it-works"><span class="nav-num">3</span> How Docker Works</a>
+  <div class="nav-group-label">Build &amp; Run</div>
+  <a href="#dockerfile"><span class="nav-num">4</span> Dockerfile</a>
+  <a href="#build-image"><span class="nav-num">5</span> Build the Image</a>
+  <a href="#ports"><span class="nav-num">6</span> Port Mapping</a>
+  <a href="#env"><span class="nav-num">7</span> Environment Variables</a>
+  <div class="nav-group-label">Share &amp; Scale</div>
+  <a href="#docker-hub"><span class="nav-num">8</span> Push to Docker Hub</a>
+  <a href="#compose"><span class="nav-num">9</span> Docker Compose</a>
+  <a href="#networking"><span class="nav-num">10</span> Docker Networking</a>
+  <a href="#volumes"><span class="nav-num">11</span> Docker Volumes</a>
+</nav>
+
+<main>
+
+  <div class="hero">
+    <div class="hero-eyebrow">Level 1 · Docker</div>
+    <h1>Docker for<br/><em>Backend Developers</em></h1>
+    <p class="hero-desc">A complete guide to what Docker is, how images and containers work, how to dockerize a Node.js app, and how to use Compose, networking, and volumes.</p>
+    <div class="hero-meta">
+      <span class="hero-tag">Images &amp; Containers</span>
+      <span class="hero-tag">Dockerfile</span>
+      <span class="hero-tag">Docker Compose</span>
+      <span class="hero-tag">Node.js</span>
+    </div>
+  </div>
+
+  <section class="section" id="what-is-docker">
+    <div class="section-header">
+      <div class="section-num-big">00</div>
+      <div class="section-title-block">
+        <div class="section-title">What is Docker?</div>
+        <div class="section-subtitle">The problem it solves and why you need it</div>
+      </div>
+    </div>
+    <div class="concept">
+      <div class="concept-label">Core Concept</div>
+      <p><strong>Docker</strong> packs your application into a box called a <strong>container</strong>. Inside the box goes everything the app needs — the app itself, Node, packages, dependencies, and configs — so it runs the same on every machine. Docker's main goal is <strong>“Run Anywhere”</strong>: Windows, Linux, Mac, or an AWS server.</p>
+    </div>
+    <h3>The “works on my machine” problem</h3>
+    <p>You build a backend project. On your laptop Node.js and MongoDB are installed with the right versions, so everything runs perfectly. You hand the project to a friend and it fails — because their system has a different Node version, no MongoDB, and missing environment variables. This was a huge problem in the industry and is known as the <strong>“Works On My Machine” problem</strong>. Docker solves it.</p>
+    <table class="compare">
+      <thead><tr><th>Situation</th><th>Without Docker</th><th>With Docker</th></tr></thead>
+      <tbody>
+        <tr><td class="row-label">Node version</td><td class="col-a">Different on every machine</td><td class="col-b">Fixed inside the image</td></tr>
+        <tr><td class="row-label">MongoDB / services</td><td class="col-a">Must be installed manually</td><td class="col-b">Packed or run as another container</td></tr>
+        <tr><td class="row-label">Environment variables</td><td class="col-a">Often missing</td><td class="col-b">Configured with the container</td></tr>
+        <tr><td class="row-label">Sharing the project</td><td class="col-a">“It works on my machine”</td><td class="col-b">Runs the same everywhere</td></tr>
+      </tbody>
+    </table>
+    <h3>Two analogies</h3>
+    <table class="flag-table">
+      <thead><tr><th>Analogy</th><th>Without Docker</th><th>With Docker</th></tr></thead>
+      <tbody>
+        <tr><td><span class="f-name">Tiffin box</span></td><td class="f-desc">Food, sabzi, roti all separate — can spill</td><td class="f-desc">Everything packed in one box — safe, portable, easy</td></tr>
+        <tr><td><span class="f-name">Shipping container</span></td><td class="f-desc">—</td><td class="f-desc">Trucks, ships, and trains all use the same container; what is inside does not matter. A Docker container works the same way: App + Dependencies → Container → Runs Everywhere</td></tr>
+      </tbody>
+    </table>
+    <h3>Why companies love Docker</h3>
+    <p>Companies like <strong>Netflix, Uber, and Spotify</strong> use Docker because it gives them:</p>
+    <table class="flag-table">
+      <thead><tr><th>Benefit</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><span class="f-name">Easy deployment</span></td><td class="f-desc">Ship the same container everywhere</td></tr>
+        <tr><td><span class="f-name">Scalable</span></td><td class="f-desc">Run more copies when needed</td></tr>
+        <tr><td><span class="f-name">Consistent environments</span></td><td class="f-desc">Dev, test, and prod behave the same</td></tr>
+        <tr><td><span class="f-name">Microservices friendly</span></td><td class="f-desc">Each service in its own container</td></tr>
+      </tbody>
+    </table>
+
+  </section>
+
+  <section class="section" id="images-containers">
+    <div class="section-header">
+      <div class="section-num-big">01</div>
+      <div class="section-title-block">
+        <div class="section-title">Images &amp; Containers</div>
+        <div class="section-subtitle">Blueprint vs running instance</div>
+      </div>
+    </div>
+    <div class="concept">
+      <div class="concept-label">Key Concept</div>
+      <p>A <strong>Docker Image</strong> is a blueprint/template. A <strong>Docker Container</strong> is the running version of that image. One image can start many containers.</p>
+    </div>
+    <table class="compare">
+      <thead><tr><th></th><th>Docker Image</th><th>Docker Container</th></tr></thead>
+      <tbody>
+        <tr><td class="row-label">What it is</td><td class="col-a">Blueprint / template</td><td class="col-b">Running version of an image</td></tr>
+        <tr><td class="row-label">Holds / does</td><td class="col-a">App code, node, packages, dependencies, configs</td><td class="col-b">Is live, runs, and executes processes</td></tr>
+      </tbody>
+    </table>
+    <h3>One image, many containers</h3>
+    <div class="arch">
+      <div class="arch-row"><div class="arch-box green"><div class="arch-title">CONTAINER</div><div class="arch-sub">running</div></div><div class="arch-box green"><div class="arch-title">CONTAINER</div><div class="arch-sub">running</div></div><div class="arch-box green"><div class="arch-title">CONTAINER</div><div class="arch-sub">running</div></div></div>
+      <div class="arch-arrow down">→</div>
+      <div class="arch-row"><div class="arch-box accent"><div class="arch-title">IMAGE</div><div class="arch-sub">blueprint</div></div></div>
+    </div>
+
+  </section>
+
+  <section class="section" id="commands">
+    <div class="section-header">
+      <div class="section-num-big">02</div>
+      <div class="section-title-block">
+        <div class="section-title">Simple Commands</div>
+        <div class="section-subtitle">The everyday Docker commands</div>
+      </div>
+    </div>
+    <h3>Working with images</h3>
+    <table class="flag-table">
+      <thead><tr><th>Command</th><th>Work</th></tr></thead>
+      <tbody>
+        <tr><td><code>docker pull ubuntu</code></td><td class="f-desc">Download the Ubuntu image</td></tr>
+        <tr><td><code>docker images</code></td><td class="f-desc">Show all images</td></tr>
+        <tr><td><code>docker run ubuntu</code></td><td class="f-desc">Run an Ubuntu container (it exits quickly)</td></tr>
+        <tr><td><code>docker run -it ubuntu bash</code></td><td class="f-desc">Open an Ubuntu terminal</td></tr>
+        <tr><td><code>exit</code></td><td class="f-desc">Come out of the container</td></tr>
+      </tbody>
+    </table>
+    <h3>Managing containers</h3>
+    <table class="flag-table">
+      <thead><tr><th>Command</th><th>Work</th></tr></thead>
+      <tbody>
+        <tr><td><code>docker ps</code></td><td class="f-desc">Show running containers</td></tr>
+        <tr><td><code>docker ps -a</code></td><td class="f-desc">Show all containers</td></tr>
+        <tr><td><code>docker stop container_id</code></td><td class="f-desc">Stop a container</td></tr>
+        <tr><td><code>docker start container_id</code></td><td class="f-desc">Start a stopped container</td></tr>
+        <tr><td><code>docker rm container_id</code></td><td class="f-desc">Delete a container</td></tr>
+        <tr><td><code>docker exec -it container_id bash</code></td><td class="f-desc">Go inside a running container</td></tr>
+      </tbody>
+    </table>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-label">Terminal — try it</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="c-cmd">docker pull</span><span class="c-val"> ubuntu</span>
+<span class="c-cmd">docker run</span><span class="c-flag"> -it</span><span class="c-val"> ubuntu bash</span>      <span class="c-comment"># opens a terminal inside Ubuntu</span>
+<span class="c-cmd">exit</span>                          <span class="c-comment"># come back out</span></pre>
+    </div>
+
+  </section>
+
+  <section class="section" id="how-it-works">
+    <div class="section-header">
+      <div class="section-num-big">03</div>
+      <div class="section-title-block">
+        <div class="section-title">How Docker Works</div>
+        <div class="section-subtitle">CLI, daemon, images, containers, and Docker Hub</div>
+      </div>
+    </div>
+    <div class="concept">
+      <div class="concept-label">Key Concept</div>
+      <p>You type a command into the <strong>Docker CLI</strong>. It sends the request to the <strong>Docker Daemon</strong>, which does the real work: checks for the image, pulls it from <strong>Docker Hub</strong> if missing, and creates the container.</p>
+    </div>
+    <h3>Components</h3>
+    <table class="flag-table">
+      <thead><tr><th>Component</th><th>Definition</th><th>Work</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><span class="f-name">Docker CLI</span></td><td class="f-desc">Command line interface</td><td class="f-desc">Receives user commands</td><td class="f-desc"><code>docker run nginx</code></td></tr>
+        <tr><td><span class="f-name">Docker Engine</span></td><td class="f-desc">Main Docker system</td><td class="f-desc">Manages containers and images</td><td class="f-desc">Docker core service</td></tr>
+        <tr><td><span class="f-name">Docker Daemon</span></td><td class="f-desc">Background process/service</td><td class="f-desc">Performs the actual Docker operations</td><td class="f-desc">Container create/run</td></tr>
+        <tr><td><span class="f-name">Docker Image</span></td><td class="f-desc">Blueprint/template</td><td class="f-desc">Stores files/dependencies needed to run the app</td><td class="f-desc"><code>nginx</code>, <code>ubuntu</code></td></tr>
+        <tr><td><span class="f-name">Docker Container</span></td><td class="f-desc">Running instance of an image</td><td class="f-desc">Runs the actual application</td><td class="f-desc">Running nginx server</td></tr>
+        <tr><td><span class="f-name">Docker Hub</span></td><td class="f-desc">Online image repository</td><td class="f-desc">Images are downloaded/uploaded here</td><td class="f-desc">Docker image store</td></tr>
+      </tbody>
+    </table>
+    <h3>What happens on <code>docker run</code></h3>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div>
+        <div class="flow-content">
+          <div class="flow-title">1. User gives a command</div>
+          <div class="flow-detail">e.g. <code>docker run nginx</code></div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div>
+        <div class="flow-content">
+          <div class="flow-title">2. Docker CLI receives the command</div>
+          <div class="flow-detail"></div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div>
+        <div class="flow-content">
+          <div class="flow-title">3. CLI sends the request to the daemon</div>
+          <div class="flow-detail"></div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div>
+        <div class="flow-content">
+          <div class="flow-title">4. Daemon checks for the image</div>
+          <div class="flow-detail">Is it already on this machine?</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div>
+        <div class="flow-content">
+          <div class="flow-title">5. Missing image is downloaded from Docker Hub</div>
+          <div class="flow-detail"></div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div>
+        <div class="flow-content">
+          <div class="flow-title">6. Container is created</div>
+          <div class="flow-detail"></div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div>
+        <div class="flow-content">
+          <div class="flow-title">7. Application runs</div>
+          <div class="flow-detail"></div>
+        </div>
+      </div>
+    </div>
+    <h3>Architecture</h3>
+    <div class="arch">
+      <div class="arch-row"><div class="arch-box blue"><div class="arch-title">CLIENT</div><div class="arch-sub">terminal / remote API</div></div><div class="arch-arrow">→</div><div class="arch-box accent"><div class="arch-title">HOST</div><div class="arch-sub">Daemon · Containers · Images</div></div><div class="arch-arrow">→</div><div class="arch-box gold"><div class="arch-title">REGISTRY</div><div class="arch-sub">Docker Hub</div></div></div>
+    </div>
+
+  </section>
+
+  <section class="section" id="dockerfile">
+    <div class="section-header">
+      <div class="section-num-big">04</div>
+      <div class="section-title-block">
+        <div class="section-title">Dockerfile</div>
+        <div class="section-subtitle">Dockerizing a Node application</div>
+      </div>
+    </div>
+    <div class="concept">
+      <div class="concept-label">Key Concept</div>
+      <p>A <strong>Dockerfile</strong> is a text file containing instructions to build a Docker image. The path is: <strong>Dockerfile → (build) → Docker Image → (run) → Docker Container</strong>.</p>
+    </div>
+    <h3>Dockerfile instructions</h3>
+    <table class="flag-table">
+      <thead><tr><th>Instruction</th><th>Work</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><span class="f-name">FROM</span></td><td class="f-desc">Choose the base image</td><td class="f-desc"><span class="f-val">FROM node:20</span></td></tr>
+        <tr><td><span class="f-name">WORKDIR</span></td><td class="f-desc">Set the working folder</td><td class="f-desc"><span class="f-val">WORKDIR /app</span></td></tr>
+        <tr><td><span class="f-name">COPY</span></td><td class="f-desc">Copy files</td><td class="f-desc"><span class="f-val">COPY . .</span></td></tr>
+        <tr><td><span class="f-name">RUN</span></td><td class="f-desc">Build-time command</td><td class="f-desc"><span class="f-val">RUN npm install</span></td></tr>
+        <tr><td><span class="f-name">CMD</span></td><td class="f-desc">Container start command</td><td class="f-desc"><span class="f-val">CMD ["npm","start"]</span></td></tr>
+        <tr><td><span class="f-name">EXPOSE</span></td><td class="f-desc">Define the app port</td><td class="f-desc"><span class="f-val">EXPOSE 5000</span></td></tr>
+        <tr><td><span class="f-name">ENV</span></td><td class="f-desc">Environment variables</td><td class="f-desc"><span class="f-val">ENV PORT=5000</span></td></tr>
+        <tr><td><span class="f-name">ARG</span></td><td class="f-desc">Build variables</td><td class="f-desc"><span class="f-val">ARG NODE_ENV=production</span></td></tr>
+        <tr><td><span class="f-name">ADD</span></td><td class="f-desc">Copy + extra features</td><td class="f-desc"><span class="f-val">ADD file.tar.gz /app</span></td></tr>
+        <tr><td><span class="f-name">ENTRYPOINT</span></td><td class="f-desc">Fixed startup command</td><td class="f-desc"><span class="f-val">ENTRYPOINT ["node"]</span></td></tr>
+      </tbody>
+    </table>
+    <h3>Flow of a Node.js Dockerfile</h3>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div>
+        <div class="flow-content">
+          <div class="flow-title">FROM</div>
+          <div class="flow-detail">pick the base image</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div>
+        <div class="flow-content">
+          <div class="flow-title">WORKDIR</div>
+          <div class="flow-detail">set the working folder</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div>
+        <div class="flow-content">
+          <div class="flow-title">COPY package.json</div>
+          <div class="flow-detail">copy only the dependency list first</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div>
+        <div class="flow-content">
+          <div class="flow-title">RUN npm install</div>
+          <div class="flow-detail">install dependencies</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div>
+        <div class="flow-content">
+          <div class="flow-title">COPY project</div>
+          <div class="flow-detail">copy the rest of the code</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div>
+        <div class="flow-content">
+          <div class="flow-title">ENV variables</div>
+          <div class="flow-detail">set environment variables</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div>
+        <div class="flow-content">
+          <div class="flow-title">EXPOSE port</div>
+          <div class="flow-detail">declare the app port</div>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-line"><div class="flow-dot"></div><div class="flow-connector"></div></div>
+        <div class="flow-content">
+          <div class="flow-title">CMD start app</div>
+          <div class="flow-detail">command that starts the app</div>
+        </div>
+      </div>
+    </div>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-label">Dockerfile — Node app (built from the flow above)</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="c-key">FROM</span> <span class="c-val">node:20</span>
+<span class="c-key">WORKDIR</span> <span class="c-val">/app</span>
+<span class="c-key">COPY</span> <span class="c-val">package.json .</span>
+<span class="c-key">RUN</span> <span class="c-val">npm install</span>
+<span class="c-key">COPY</span> <span class="c-val">. .</span>
+<span class="c-key">ENV</span> <span class="c-val">PORT=5000</span>
+<span class="c-key">EXPOSE</span> <span class="c-val">5000</span>
+<span class="c-key">CMD</span> <span class="c-str">["npm","start"]</span></pre>
+    </div>
+    <div class="note">
+      <div class="note-icon">💡</div>
+      <p>The slides show the flow and each instruction separately; this file just puts them together in that order. Copying <code>package.json</code> and running <code>npm install</code> <strong>before</strong> copying the rest of the code is the order the course follows.</p>
+    </div>
+
+  </section>
+
+  <section class="section" id="build-image">
+    <div class="section-header">
+      <div class="section-num-big">05</div>
+      <div class="section-title-block">
+        <div class="section-title">Build the Image</div>
+        <div class="section-subtitle">Dockerfile to Docker image conversion</div>
+      </div>
+    </div>
+    <h3>Syntax</h3>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-label">Terminal</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="c-cmd">docker build</span><span class="c-flag"> -t</span><span class="c-val"> image-name</span> .</pre>
+    </div>
+    <h3>Example</h3>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-label">Terminal</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="c-cmd">docker build</span><span class="c-flag"> -t</span><span class="c-val"> myapp</span> .</pre>
+    </div>
+    <h3>Meaning</h3>
+    <table class="flag-table">
+      <thead><tr><th>Part</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>docker build</code></td><td class="f-desc">Build a Docker image</td></tr>
+        <tr><td><code>-t</code></td><td class="f-desc">Give a tag/name</td></tr>
+        <tr><td><code>myapp</code></td><td class="f-desc">Name of the image</td></tr>
+        <tr><td><code>.</code></td><td class="f-desc">The Dockerfile is in the current folder</td></tr>
+      </tbody>
+    </table>
+
+  </section>
+
+  <section class="section" id="ports">
+    <div class="section-header">
+      <div class="section-num-big">06</div>
+      <div class="section-title-block">
+        <div class="section-title">Port Mapping</div>
+        <div class="section-subtitle">Reaching a container from your browser</div>
+      </div>
+    </div>
+    <div class="concept">
+      <div class="concept-label">Why</div>
+      <p>Port mapping is used to access an application running <strong>inside</strong> a container from <strong>outside</strong> — for example from your browser.</p>
+    </div>
+    <h3>Syntax</h3>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-label">Terminal</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="c-cmd">docker run</span><span class="c-flag"> -p</span><span class="c-val"> host_port:container_port</span> image_name</pre>
+    </div>
+    <h3>Example</h3>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-label">Terminal</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="c-cmd">docker run</span><span class="c-flag"> -p</span><span class="c-val"> 8000:5000</span> myapp</pre>
+    </div>
+    <div class="note">
+      <div class="note-icon">💡</div>
+      <p>Here the app listens on port <strong>5000</strong> inside the container, and you open it on port <strong>8000</strong> of your machine (<code>host_port:container_port</code>).</p>
+    </div>
+
+  </section>
+
+  <section class="section" id="env">
+    <div class="section-header">
+      <div class="section-num-big">07</div>
+      <div class="section-title-block">
+        <div class="section-title">Environment Variables</div>
+        <div class="section-subtitle">Adding variables at run time</div>
+      </div>
+    </div>
+    <p>You can pass an environment variable when the container starts, instead of baking it into the image.</p>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-label">Terminal</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="c-cmd">docker run</span><span class="c-flag"> -e</span> <span class="c-val">PORT=8000</span><span class="c-flag"> -p</span> <span class="c-val">8000:8000</span> myapp</pre>
+    </div>
+    <table class="flag-table">
+      <thead><tr><th>Flag</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><span class="f-name">-e PORT=8000</span></td><td class="f-desc">Set the PORT environment variable at run time</td></tr>
+        <tr><td><span class="f-name">-p 8000:8000</span></td><td class="f-desc">Map host port 8000 to container port 8000</td></tr>
+      </tbody>
+    </table>
+
+  </section>
+
+  <section class="section" id="docker-hub">
+    <div class="section-header">
+      <div class="section-num-big">08</div>
+      <div class="section-title-block">
+        <div class="section-title">Push to Docker Hub</div>
+        <div class="section-subtitle">Sharing your custom image</div>
+      </div>
+    </div>
+    <p>Push your custom image to Docker Hub so it can be downloaded from anywhere.</p>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-label">Terminal</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="c-cmd">docker push</span><span class="c-val"> username/image-name</span></pre>
+    </div>
+    <div class="note">
+      <div class="note-icon">💡</div>
+      <p>Your image name must be in the form <code>username/image-name</code> (your Docker Hub username first) for the push to work.</p>
+    </div>
+
+  </section>
+
+  <section class="section" id="compose">
+    <div class="section-header">
+      <div class="section-num-big">09</div>
+      <div class="section-title-block">
+        <div class="section-title">Docker Compose</div>
+        <div class="section-subtitle">Multiple containers, one file, one command</div>
+      </div>
+    </div>
+    <div class="concept">
+      <div class="concept-label">Key Concept</div>
+      <p><strong>Docker Compose</strong> is a tool used to run multiple Docker containers together using <strong>one file and one command</strong>. The main file is <code>docker-compose.yml</code>.</p>
+    </div>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-label">docker-compose.yml</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="c-key">services</span>:
+  <span class="c-key">web</span>:
+    <span class="c-key">build</span>: <span class="c-val">.</span>
+    <span class="c-key">ports</span>:
+      - <span class="c-str">"${APP_PORT}:5000"</span>
+    <span class="c-key">environment</span>:
+      - <span class="c-val">REDIS_HOST=${REDIS_HOST}</span>
+      - <span class="c-val">REDIS_PORT=${REDIS_PORT}</span>
+
+  <span class="c-key">redis</span>:
+    <span class="c-key">image</span>: <span class="c-val">redis:alpine</span></pre>
+    </div>
+    <table class="flag-table">
+      <thead><tr><th>Part</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><span class="f-name">services</span></td><td class="f-desc">The containers that make up your app (here: <code>web</code> and <code>redis</code>)</td></tr>
+        <tr><td><span class="f-name">build: .</span></td><td class="f-desc">Build the web image from the Dockerfile in the current folder</td></tr>
+        <tr><td><span class="f-name">ports</span></td><td class="f-desc">Port mapping — <code>${APP_PORT}:5000</code> maps a host port to port 5000 in the container</td></tr>
+        <tr><td><span class="f-name">environment</span></td><td class="f-desc">Env variables passed to the web container (Redis host and port)</td></tr>
+        <tr><td><span class="f-name">image: redis:alpine</span></td><td class="f-desc">Use a ready-made Redis image instead of building one</td></tr>
+      </tbody>
+    </table>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-label">Terminal — start everything</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="c-cmd">docker compose up</span></pre>
+    </div>
+    <div class="note">
+      <div class="note-icon">💡</div>
+      <p><code>${APP_PORT}</code>, <code>${REDIS_HOST}</code> and <code>${REDIS_PORT}</code> are variables. Compose reads their values from a <code>.env</code> file next to <code>docker-compose.yml</code>.</p>
+    </div>
+
+  </section>
+
+  <section class="section" id="networking">
+    <div class="section-header">
+      <div class="section-num-big">10</div>
+      <div class="section-title-block">
+        <div class="section-title">Docker Networking</div>
+        <div class="section-subtitle">How containers talk to each other</div>
+      </div>
+    </div>
+    <div class="concept">
+      <div class="concept-label">Key Concept</div>
+      <p>A <strong>Docker network</strong> allows containers to communicate with each other.</p>
+    </div>
+    <h3>Check networks</h3>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-label">Terminal</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="c-cmd">docker network</span><span class="c-val"> ls</span></pre>
+    </div>
+    <h3>Most important network types</h3>
+    <table class="flag-table">
+      <thead><tr><th>Type</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><span class="f-name">bridge</span></td><td class="f-desc">Default local network</td></tr>
+        <tr><td><span class="f-name">host</span></td><td class="f-desc">Host machine network</td></tr>
+        <tr><td><span class="f-name">none</span></td><td class="f-desc">No network</td></tr>
+        <tr><td><span class="f-name">custom bridge</span></td><td class="f-desc">Custom communication</td></tr>
+      </tbody>
+    </table>
+    <h3>Network commands</h3>
+    <table class="flag-table">
+      <thead><tr><th>Command</th><th>Work</th></tr></thead>
+      <tbody>
+        <tr><td><code>docker network ls</code></td><td class="f-desc">Show networks</td></tr>
+        <tr><td><code>docker network create</code></td><td class="f-desc">Create a network</td></tr>
+        <tr><td><code>docker network inspect</code></td><td class="f-desc">Network details</td></tr>
+        <tr><td><code>docker network rm</code></td><td class="f-desc">Remove a network</td></tr>
+        <tr><td><code>docker run --network</code></td><td class="f-desc">Attach a container to a network</td></tr>
+      </tbody>
+    </table>
+
+  </section>
+
+  <section class="section" id="volumes">
+    <div class="section-header">
+      <div class="section-num-big">11</div>
+      <div class="section-title-block">
+        <div class="section-title">Docker Volumes</div>
+        <div class="section-subtitle">Keeping data after a container is gone</div>
+      </div>
+    </div>
+    <div class="concept">
+      <div class="concept-label">Key Concept</div>
+      <p><strong>Docker volumes</strong> store data permanently <strong>outside</strong> containers, so data stays safe even if containers are deleted or restarted.</p>
+    </div>
+    <table class="compare">
+      <thead><tr><th>Type</th><th>Syntax</th><th>Where data is saved</th><th>Use case</th></tr></thead>
+      <tbody>
+        <tr><td class="row-label">Bind Mount</td><td class="col-a"><code>-v "local-folder:container-folder"</code></td><td class="col-a">Local machine</td><td class="col-b">Development</td></tr>
+        <tr><td class="row-label">Named Volume</td><td class="col-a"><code>-v volume-name:container-folder</code></td><td class="col-a">Docker internal storage</td><td class="col-b">Database storage</td></tr>
+      </tbody>
+    </table>
+    <div class="code-wrap">
+      <div class="code-header"><span class="code-label">Terminal — examples</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+      <pre><span class="c-comment"># Bind mount (development)</span>
+<span class="c-cmd">docker run</span><span class="c-flag"> -it -v</span> <span class="c-str">"D:\project:/app"</span> ubuntu
+
+<span class="c-comment"># Named volume (database storage)</span>
+<span class="c-cmd">docker run</span><span class="c-flag"> -it -v</span> <span class="c-val">mongo-data:/data/db</span> mongo</pre>
+    </div>
+
+  </section>
+
+  <footer>
+    <span>Docker · Complete Notes</span>
+    <span>Images · Compose · Networking · Volumes</span>
+  </footer>
+
+</main>
+</div>
+
+<script>
+// Active nav on scroll
+const sections = document.querySelectorAll('section[id]');
+const navLinks  = document.querySelectorAll('nav a');
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      navLinks.forEach(l => l.classList.remove('active'));
+      const a = document.querySelector(`nav a[href="#${e.target.id}"]`);
+      if (a) a.classList.add('active');
+    }
+  });
+}, { threshold: 0.25 });
+sections.forEach(s => io.observe(s));
+
+// Copy button
+function copyCode(btn) {
+  const text = btn.closest('.code-wrap').querySelector('pre').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'copied!';
+    setTimeout(() => btn.textContent = 'copy', 1800);
+  });
+}
+</script>
+</body>
+</html>
