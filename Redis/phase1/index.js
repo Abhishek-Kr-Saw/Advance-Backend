@@ -4,13 +4,14 @@ import connectDB from './lib/db.js'
 import User from './model/user.model.js'
 import Redis from 'ioredis'
 import crypto from 'crypto'
+import { rateLimitter } from './middlewares/ratelimit.js'
 dotenv.config()
 
 const port = process.env.PORT || 5000
 
 const app = express()
 
-const redis = new Redis(process.env.REDIS_URI)
+export const redis = new Redis(process.env.REDIS_URI)
 
 
 app.use(express.json())
@@ -33,7 +34,7 @@ app.post('/create', async (req,res) => {
     return res.json(user)
 })
 
-app.get('/get', async (req,res) => { 
+app.get('/get',rateLimitter, async (req,res) => { 
     const user = await User.find({})
     return res.json(user)
 })
