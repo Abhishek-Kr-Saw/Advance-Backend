@@ -5,6 +5,8 @@ import User from './model/user.model.js'
 import Redis from 'ioredis'
 import crypto from 'crypto'
 import { rateLimitter } from './middlewares/ratelimit.js'
+import sendEmail from './lib/sendEmail.js'
+import { emailQueue } from './queue.js'
 dotenv.config()
 
 const port = process.env.PORT || 5000
@@ -30,6 +32,8 @@ app.post('/create', async (req,res) => {
     const user = await User.create({
         name,email,password
     })
+
+    await emailQueue.add("send-email",{email})
 
     return res.json(user)
 })
